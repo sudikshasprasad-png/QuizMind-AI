@@ -1,0 +1,143 @@
+{% extends "_app_shell.html" %}
+{% set active_page = 'pdf' if active_mode == 'pdf' else 'generate' %}
+
+{% block title %}Create a Quiz – QuizMind AI{% endblock %}
+{% block page_heading %}Create a quiz{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+    <span class="eyebrow">YOUR NEXT STUDY SESSION</span>
+    <h2>Make practice work for you.</h2>
+    <p>Turn a topic or your own study notes into a quiz, then learn from every answer.</p>
+</div>
+
+{% if not live_ai_enabled %}
+    <div class="alert alert-info">
+        <span><strong>Demo AI mode:</strong> QuizMind will use its built-in question generator. Connect an AI provider in <code>.env</code> for live generation.</span>
+        <button type="button" class="alert-close" aria-label="Close">&times;</button>
+    </div>
+{% endif %}
+
+<div class="generator-layout">
+    <section class="card generator-card">
+        <div class="mode-tabs" role="tablist" aria-label="Quiz source">
+            <button type="button" class="mode-tab {% if active_mode != 'pdf' %}active{% endif %}" data-mode-tab="topic" role="tab" aria-selected="{{ 'true' if active_mode != 'pdf' else 'false' }}">
+                ✦ &nbsp; Topic
+            </button>
+            <button type="button" class="mode-tab {% if active_mode == 'pdf' %}active{% endif %}" data-mode-tab="pdf" role="tab" aria-selected="{{ 'true' if active_mode == 'pdf' else 'false' }}">
+                ▤ &nbsp; Upload PDF
+            </button>
+        </div>
+
+        <div class="tab-panel {% if active_mode != 'pdf' %}active{% endif %}" data-mode-panel="topic">
+            <form method="POST" action="{{ url_for('generate') }}" data-loading-form>
+                <div class="form-group">
+                    <label class="form-label" for="topicInput">What are you studying?</label>
+                    <textarea class="form-control topic-textarea" id="topicInput" name="topic" placeholder="Add a subject, chapter, or key concepts. For example: Introduction to machine learning, supervised learning, neural networks..." required>{{ prefill_topic or '' }}</textarea>
+                    <div class="field-hint">A few details help make your questions more relevant.</div>
+                </div>
+
+                <fieldset class="choice-fieldset">
+                    <legend class="form-label">Number of questions</legend>
+                    <div class="choice-row choice-count">
+                        {% for count in [5, 10, 15, 20] %}
+                            <label class="choice-chip">
+                                <input type="radio" name="num_questions" value="{{ count }}" {% if count == 10 %}checked{% endif %}>
+                                <span>{{ count }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <fieldset class="choice-fieldset">
+                    <legend class="form-label">Question format</legend>
+                    <div class="choice-row">
+                        {% for kind, label in [('Mixed', 'Mixed'), ('MCQ', 'Multiple choice'), ('True/False', 'True / False')] %}
+                            <label class="choice-chip choice-type">
+                                <input type="radio" name="question_type" value="{{ kind }}" {% if kind == 'Mixed' %}checked{% endif %}>
+                                <span>{{ label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <div class="form-group">
+                    <label class="form-label" for="topicDifficulty">Difficulty</label>
+                    <select class="form-control" id="topicDifficulty" name="difficulty">
+                        <option value="Easy">Easy — quick review</option>
+                        <option value="Medium" selected>Medium — build confidence</option>
+                        <option value="Hard">Hard — challenge yourself</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-full generator-submit">✦ &nbsp; Generate questions</button>
+            </form>
+        </div>
+
+        <div class="tab-panel {% if active_mode == 'pdf' %}active{% endif %}" data-mode-panel="pdf">
+            <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data" data-loading-form>
+                <div class="form-group">
+                    <label class="form-label" for="pdfFileInput">Study material</label>
+                    <div class="dropzone" id="pdfDropzone">
+                        <input type="file" id="pdfFileInput" name="pdf_file" accept=".pdf,application/pdf" required>
+                        <span class="upload-mark" id="uploadMark" aria-hidden="true">↑</span>
+                        <div class="dropzone-title" id="dropzoneTitle">Choose a PDF or drag it here</div>
+                        <div class="dropzone-sub" id="selectedFileName">Text-based PDF files up to 10 MB</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="customPdfTitle">Quiz title <span class="optional-label">Optional</span></label>
+                    <input class="form-control" type="text" id="customPdfTitle" name="custom_title" placeholder="Leave blank to use the PDF filename">
+                </div>
+
+                <fieldset class="choice-fieldset">
+                    <legend class="form-label">Number of questions</legend>
+                    <div class="choice-row choice-count">
+                        {% for count in [5, 10, 15, 20] %}
+                            <label class="choice-chip">
+                                <input type="radio" name="num_questions" value="{{ count }}" {% if count == 10 %}checked{% endif %}>
+                                <span>{{ count }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <fieldset class="choice-fieldset">
+                    <legend class="form-label">Question format</legend>
+                    <div class="choice-row">
+                        {% for kind, label in [('Mixed', 'Mixed'), ('MCQ', 'Multiple choice'), ('True/False', 'True / False')] %}
+                            <label class="choice-chip choice-type">
+                                <input type="radio" name="question_type" value="{{ kind }}" {% if kind == 'Mixed' %}checked{% endif %}>
+                                <span>{{ label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <div class="form-group">
+                    <label class="form-label" for="pdfDifficulty">Difficulty</label>
+                    <select class="form-control" id="pdfDifficulty" name="difficulty">
+                        <option value="Easy">Easy — quick review</option>
+                        <option value="Medium" selected>Medium — build confidence</option>
+                        <option value="Hard">Hard — challenge yourself</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-full generator-submit">✦ &nbsp; Create quiz from PDF</button>
+            </form>
+        </div>
+    </section>
+
+    <aside class="generator-aside">
+        <section class="suggestion-card tips-card">
+            <div class="aside-heading"><span class="aside-icon tip-icon">◎</span><h3>Study smarter</h3></div>
+            <ul class="tip-list">
+                <li><span>✓</span> Include the concepts you want to review</li>
+                <li><span>✓</span> Review explanations after each attempt</li>
+                <li><span>✓</span> Try different difficulty levels as you learn</li>
+            </ul>
+        </section>
+    </aside>
+</div>
+{% endblock %}

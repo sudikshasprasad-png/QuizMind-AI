@@ -1,0 +1,78 @@
+{% extends "_app_shell.html" %}
+{% set active_page = 'profile' %}
+
+{% block title %}Profile &amp; Settings – QuizMind AI{% endblock %}
+{% block page_heading %}Profile &amp; Settings{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+    <span class="eyebrow">STUDENT ACCOUNT</span>
+    <h2>Manage your profile details.</h2>
+    <p>Keep your student name, phone number, email, and password up to date.</p>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Personal Information</h3>
+                <p class="card-caption">Log in anytime with your student name or phone number.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('profile') }}">
+            <input type="hidden" name="action" value="update_info">
+            <div class="form-group">
+                <label class="form-label" for="profileName">Student Name</label>
+                <input class="form-control" type="text" id="profileName" name="name" value="{{ user.name }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="profilePhone">Phone Number</label>
+                <input class="form-control" type="tel" id="profilePhone" name="phone_number" maxlength="30" value="{{ user.phone_number or '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="profileEmail">Email Address</label>
+                <input class="form-control" type="email" id="profileEmail" name="email" value="{{ user.email }}" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Change Password</h3>
+                <p class="card-caption">Use at least 6 characters for account security.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('profile') }}">
+            <input type="hidden" name="action" value="change_password">
+            <div class="form-group">
+                <label class="form-label" for="currentPassword">Current Password</label>
+                <input class="form-control" type="password" id="currentPassword" name="current_password" placeholder="Enter current password" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="newPassword">New Password</label>
+                <input class="form-control" type="password" id="newPassword" name="new_password" minlength="6" placeholder="At least 6 characters" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="confirmNewPassword">Confirm New Password</label>
+                <input class="form-control" type="password" id="confirmNewPassword" name="confirm_new_password" minlength="6" placeholder="Re-enter new password" required>
+            </div>
+
+            <button type="submit" class="btn btn-outline">Update Password</button>
+        </form>
+
+        <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border-subtle); font-size: 0.88rem; color: var(--text-secondary);">
+            <div><strong>Active Database:</strong> {{ db_backend_name }}</div>
+            <div style="margin-top: 4px;"><strong>AI Generator:</strong> {{ 'Live AI Connected' if live_ai_enabled else 'Demo AI Mode' }}</div>
+        </div>
+    </section>
+</div>
+{% endblock %}

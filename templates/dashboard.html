@@ -1,0 +1,138 @@
+{% extends "_app_shell.html" %}
+{% set active_page = 'dashboard' %}
+
+{% block title %}Dashboard – QuizMind AI{% endblock %}
+{% block page_heading %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <div>
+        <span class="eyebrow">YOUR LEARNING SPACE</span>
+        <h2>Keep your momentum, {{ current_user_name }}.</h2>
+        <p>Turn what you're learning into your next practice session.</p>
+    </div>
+    <div class="welcome-actions">
+        <a href="{{ url_for('generate', mode='topic') }}" class="btn btn-white">✦ &nbsp; Create a quiz</a>
+        <a href="{{ url_for('generate', mode='pdf') }}" class="welcome-secondary">Upload study notes →</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-blue" aria-hidden="true">▤</div>
+        <div class="stat-label">Quizzes completed</div>
+        <div class="stat-value">{{ total_attempts }}</div>
+        <div class="stat-sub">Your practice sessions</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-green" aria-hidden="true">◉</div>
+        <div class="stat-label">Average Score</div>
+        <div class="stat-value">{{ avg_percentage }}%</div>
+        <div class="stat-sub">Across all attempts</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-amber" aria-hidden="true">☆</div>
+        <div class="stat-label">Best Score</div>
+        <div class="stat-value">{{ best_percentage }}%</div>
+        <div class="stat-sub">Your personal best</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-purple" aria-hidden="true">✦</div>
+        <div class="stat-label">Quizzes Generated</div>
+        <div class="stat-value">{{ generated_count }}</div>
+        <div class="stat-sub">Topics &amp; study notes</div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Your progress</h3>
+                <p class="card-caption">See how your scores change over time.</p>
+            </div>
+            <a href="{{ url_for('history') }}" class="text-link">View analytics →</a>
+        </div>
+        <div class="chart-box">
+            <canvas id="dashboardTrendChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Scores by difficulty</h3>
+                <p class="card-caption">Find your next challenge.</p>
+            </div>
+        </div>
+        <div class="chart-box">
+            <canvas id="dashboardDifficultyChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Recent quizzes</h3>
+            <p class="card-caption">Pick up where you left off.</p>
+        </div>
+        <a href="{{ url_for('history') }}" class="text-link">View all →</a>
+    </div>
+
+    {% if recent_results %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Quiz Topic</th>
+                        <th>Source</th>
+                        <th>Difficulty</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_results %}
+                        <tr>
+                            <td><strong>{{ item.topic }}</strong></td>
+                            <td>
+                                <span class="tag {{ 'tag-blue' if item.source_type == 'pdf' else 'tag-green' }}">
+                                    {{ 'PDF' if item.source_type == 'pdf' else 'Topic' }}
+                                </span>
+                            </td>
+                            <td>{{ item.difficulty }}</td>
+                            <td>{{ item.score }} / {{ item.total_questions }}</td>
+                            <td><strong>{{ "%.1f"|format(item.percentage) }}%</strong></td>
+                            <td>
+                                <a href="{{ url_for('result', result_id=item.result_id) }}" class="btn btn-ghost btn-sm">Review</a>
+                                <a href="{{ url_for('quiz', quiz_id=item.quiz_id) }}" class="btn btn-outline btn-sm">Retake</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 32px 16px; color: var(--text-muted);">
+            <p style="margin-bottom: 14px;">You haven't completed any quizzes yet. Generate your first AI quiz to get started!</p>
+            <a href="{{ url_for('generate') }}" class="btn btn-primary">Generate Your First Quiz</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const labels = {{ chart_labels | tojson }};
+    const scores = {{ chart_scores | tojson }};
+    const diffLabels = {{ diff_labels | tojson }};
+    const diffScores = {{ diff_scores | tojson }};
+
+    window.QuizMindCharts.renderLineTrend("dashboardTrendChart", labels, scores);
+    window.QuizMindCharts.renderDifficultyBar("dashboardDifficultyChart", diffLabels, diffScores);
+});
+</script>
+{% endblock %}

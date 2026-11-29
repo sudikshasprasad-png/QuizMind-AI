@@ -1,0 +1,29 @@
+{% extends "_app_shell.html" %}
+{% set active_page = 'topics' %}
+
+{% block title %}Practice Topics – QuizMind AI{% endblock %}
+{% block page_heading %}Practice Topics{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+    <span class="eyebrow">CURATED SUBJECT LIBRARY</span>
+    <h2>Pick a topic and start practicing.</h2>
+    <p>Choose any subject below to pre-fill the AI quiz generator, or enter your own custom chapter anytime.</p>
+</div>
+
+<div class="topic-catalog-grid">
+    {% for item in curated_topics %}
+        <article class="topic-catalog-card">
+            <div>
+                <span class="tag tag-blue" style="margin-bottom: 10px;">{{ item.category }}</span>
+                <h3 style="font-size: 1.08rem; font-weight: 700; margin-bottom: 6px;">{{ item.title }}</h3>
+                <p style="font-size: 0.88rem; color: var(--text-secondary);">{{ item.description }}</p>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+                <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">{{ item.recommended_level }}</span>
+                <a href="{{ url_for('generate', mode='topic', topic=item.prompt) }}" class="btn btn-primary btn-sm">Practice &rarr;</a>
+            </div>
+        </article>
+    {% endfor %}
+</div>
+{% endblock %}

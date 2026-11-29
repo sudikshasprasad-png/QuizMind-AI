@@ -1,0 +1,117 @@
+{% extends "_app_shell.html" %}
+{% set active_page = 'generate' %}
+
+{% block title %}{{ quiz.topic }} – QuizMind AI{% endblock %}
+{% block page_heading %}Your quiz{% endblock %}
+
+{% block content %}
+{% if quiz_notice %}
+    <div class="alert alert-info">
+        <span>{{ quiz_notice }}</span>
+        <button type="button" class="alert-close" aria-label="Close">&times;</button>
+    </div>
+{% endif %}
+
+<div class="quiz-header-bar">
+    <div>
+        <span class="eyebrow">PRACTICE SESSION</span>
+        <h2 class="quiz-title">{{ quiz.topic }}</h2>
+        <div class="quiz-tags">
+            <span class="tag tag-purple">{{ quiz.difficulty }}</span>
+            <span class="tag tag-blue">{{ quiz.question_type }}</span>
+        </div>
+    </div>
+    <div class="timer-card" id="quizTimerPill">
+        <span class="timer-label">TIME LEFT</span>
+        <strong id="quizTimerText">00:00</strong>
+    </div>
+</div>
+
+<div class="quiz-progress-track" aria-hidden="true">
+    <div class="quiz-progress-fill" id="quizProgressFill"></div>
+</div>
+
+<form
+    method="POST"
+    action="{{ url_for('quiz', quiz_id=quiz.quiz_id) }}"
+    id="quizForm"
+    class="quiz-layout"
+    data-quiz-id="{{ quiz.quiz_id }}"
+    data-total-seconds="{{ total_seconds }}"
+>
+    <input type="hidden" name="time_taken_seconds" id="timeTakenInput" value="0">
+
+    <aside class="quiz-nav-panel">
+        <div class="quiz-nav-heading">
+            <div>
+                <strong>Questions</strong>
+                <span>Jump to any question</span>
+            </div>
+            <span class="answered-counter" id="answeredCounter">0 / {{ questions|length }}</span>
+        </div>
+        <div class="question-nav-pills">
+            {% for q in questions %}
+                <button type="button" class="q-pill {% if loop.first %}current{% endif %}" data-target-index="{{ loop.index0 }}" aria-label="Go to question {{ loop.index }}">
+                    {{ loop.index }}
+                </button>
+            {% endfor %}
+        </div>
+        <div class="nav-legend">
+            <span><i class="legend-dot legend-current"></i> Current</span>
+            <span><i class="legend-dot legend-answered"></i> Answered</span>
+        </div>
+    </aside>
+
+    <section class="card quiz-question-card">
+        {% for q in questions %}
+            <div class="question-slide {% if loop.first %}active{% endif %}">
+                <div class="question-card-meta">
+                    <span class="eyebrow">QUESTION {{ loop.index }} OF {{ questions|length }}</span>
+                    <span class="tag tag-blue">{{ q.question_type }}</span>
+                </div>
+                <div class="question-text">{{ q.question_text }}</div>
+
+                {% if q.figure_svg or q.figure_path %}
+                    <figure class="question-figure-box">
+                        {% if q.figure_path %}
+                            <img src="{{ url_for('static', filename=q.figure_path) }}" alt="{{ q.figure_caption or 'Question Figure' }}" class="question-figure-img">
+                        {% elif q.figure_svg %}
+                            <div class="question-figure-svg">{{ q.figure_svg | safe }}</div>
+                        {% endif %}
+                        {% if q.figure_caption %}
+                            <figcaption class="question-figure-caption">{{ q.figure_caption }}</figcaption>
+                        {% endif %}
+                    </figure>
+                {% endif %}
+
+                <div class="option-list">
+                    {% set option_pairs = [
+                        ('A', q.option_a),
+                        ('B', q.option_b),
+                        ('C', q.option_c),
+                        ('D', q.option_d)
+                    ] %}
+                    {% for key, val in option_pairs %}
+                        {% if val %}
+                            <label class="option-label">
+                                <input type="radio" name="q_{{ q.question_id }}" value="{{ key }}">
+                                <span class="option-key">{{ key }}</span>
+                                <span class="option-text">{{ val }}</span>
+                                <span class="option-selected-mark" aria-hidden="true">&#10003; Selected</span>
+                            </label>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+
+        <div class="quiz-controls">
+            <button type="button" class="btn btn-outline" id="prevQuestionBtn" disabled>&larr; Previous</button>
+            <div class="quiz-control-next">
+                <button type="button" class="btn btn-primary" id="nextQuestionBtn">Next question &rarr;</button>
+                <button type="submit" class="btn btn-primary" id="submitQuizBtn">Finish quiz</button>
+            </div>
+        </div>
+    </section>
+</form>
+{% endblock %}

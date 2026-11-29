@@ -1,0 +1,186 @@
+{% extends "_app_shell.html" %}
+{% set active_page = 'analytics' %}
+
+{% block title %}Analytics – QuizMind AI{% endblock %}
+{% block page_heading %}Performance Analytics{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+    <span class="eyebrow">LEARNING INSIGHTS</span>
+    <h2>Track your accuracy, speed, and topic mastery.</h2>
+    <p>Detailed performance metrics across all your topic and PDF quiz attempts.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-blue" aria-hidden="true">&#9636;</div>
+        <div class="stat-label">Quizzes Analyzed</div>
+        <div class="stat-value">{{ total_attempts }}</div>
+        <div class="stat-sub">Completed assessments</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-green" aria-hidden="true">&#9673;</div>
+        <div class="stat-label">Overall Average</div>
+        <div class="stat-value">{{ overall_avg }}%</div>
+        <div class="stat-sub">Best score: {{ best_score }}%</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-amber" aria-hidden="true">&#10003;</div>
+        <div class="stat-label">Total Marks Earned</div>
+        <div class="stat-value">{{ total_correct }} / {{ total_answered }}</div>
+        <div class="stat-sub">Accuracy across questions</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-purple" aria-hidden="true">&#9201;</div>
+        <div class="stat-label">Avg Time / Quiz</div>
+        <div class="stat-value">{{ avg_time_seconds }}s</div>
+        <div class="stat-sub">Completion pace</div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Score Trend Over Time</h3>
+                <p class="card-caption">Percentage progression across attempts</p>
+            </div>
+        </div>
+        <div class="chart-box">
+            <canvas id="analyticsTrendChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Accuracy by Difficulty</h3>
+                <p class="card-caption">Average percentage for Easy, Medium, and Hard</p>
+            </div>
+        </div>
+        <div class="chart-box">
+            <canvas id="analyticsDifficultyChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2" style="margin-top: 24px;">
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <h3 class="card-title">Performance by Source</h3>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Source</th>
+                        <th>Attempts</th>
+                        <th>Avg Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="tag tag-blue">Topic Quizzes</span></td>
+                        <td>{{ source_stats.topic.count }}</td>
+                        <td><strong>{{ source_stats.topic.avg }}%</strong></td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag tag-green">PDF Uploads</span></td>
+                        <td>{{ source_stats.pdf.count }}</td>
+                        <td><strong>{{ source_stats.pdf.avg }}%</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <h3 class="card-title">Performance by Format</h3>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Format</th>
+                        <th>Attempts</th>
+                        <th>Avg Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fmt, info in format_stats.items() %}
+                        <tr>
+                            <td><strong>{{ fmt }}</strong></td>
+                            <td>{{ info.count }}</td>
+                            <td><strong>{{ info.avg }}%</strong></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Topic-by-Topic Mastery</h3>
+            <p class="card-caption">Review your strongest and weakest subjects</p>
+        </div>
+        <a href="{{ url_for('generate') }}" class="btn btn-primary btn-sm">+ Practice New Topic</a>
+    </div>
+
+    {% if topic_breakdown %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Topic</th>
+                        <th>Attempts</th>
+                        <th>Total Marks</th>
+                        <th>Average Score</th>
+                        <th>Best Score</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in topic_breakdown %}
+                        <tr>
+                            <td><strong>{{ item.topic }}</strong></td>
+                            <td>{{ item.attempts }}</td>
+                            <td>{{ item.total_score }} / {{ item.total_questions }}</td>
+                            <td><strong>{{ item.avg_pct }}%</strong></td>
+                            <td><span class="tag tag-blue">{{ item.best_pct }}%</span></td>
+                            <td>
+                                <a href="{{ url_for('generate', mode='topic', topic=item.topic) }}" class="btn btn-outline btn-sm">Practice Again</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 32px 16px; color: var(--text-muted);">
+            <p style="margin-bottom: 14px;">No analytics available yet. Complete at least one quiz to unlock your performance charts and topic breakdown.</p>
+            <a href="{{ url_for('generate') }}" class="btn btn-primary">Create Your First Quiz</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    window.QuizMindCharts.renderLineTrend(
+        "analyticsTrendChart",
+        {{ trend_labels | tojson }},
+        {{ trend_scores | tojson }}
+    );
+    window.QuizMindCharts.renderDifficultyBar(
+        "analyticsDifficultyChart",
+        {{ diff_labels | tojson }},
+        {{ diff_averages | tojson }}
+    );
+});
+</script>
+{% endblock %}

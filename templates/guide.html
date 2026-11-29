@@ -1,0 +1,48 @@
+{% extends "_app_shell.html" %}
+{% set active_page = 'guide' %}
+
+{% block title %}Study Guide – QuizMind AI{% endblock %}
+{% block page_heading %}Study Guide &amp; Help{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+    <span class="eyebrow">HOW QUIZMIND AI WORKS</span>
+    <h2>Tips for smarter testing and better retention.</h2>
+    <p>Learn how to get the most out of topic generation, PDF uploads, timed quizzes, and analytics.</p>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3 class="card-title" style="margin-bottom: 10px;">1. Topic-Based Quizzes</h3>
+        <p style="color: var(--text-secondary); font-size: 0.93rem;">
+            Include specific chapters, concepts, or keywords when creating a quiz (for example,
+            <em>"Database Management System: normalization, primary keys, and ACID properties"</em>).
+            Select <strong>MCQ</strong>, <strong>True / False</strong>, or <strong>Mixed</strong> format.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3 class="card-title" style="margin-bottom: 10px;">2. PDF Study Material Uploads</h3>
+        <p style="color: var(--text-secondary); font-size: 0.93rem;">
+            Upload text-based PDFs up to 10 MB under <strong>Upload PDF Quiz</strong>. PyPDF extracts up to
+            12,000 characters of clean text and creates questions grounded directly in your notes.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3 class="card-title" style="margin-bottom: 10px;">3. Timed Assessment &amp; Security</h3>
+        <p style="color: var(--text-secondary); font-size: 0.93rem;">
+            Each quiz sets a countdown timer based on difficulty (45s/question for Easy, 60s for Medium, 75s for Hard).
+            Correct answers and explanations remain strictly on the server until you submit.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3 class="card-title" style="margin-bottom: 10px;">4. Explanations &amp; Analytics</h3>
+        <p style="color: var(--text-secondary); font-size: 0.93rem;">
+            After submitting, review every question alongside AI-generated explanations and inspect your score
+            trend over time and average accuracy by difficulty on <strong>Dashboard</strong> and <strong>Analytics</strong>.
+        </p>
+    </div>
+</div>
+{% endblock %}

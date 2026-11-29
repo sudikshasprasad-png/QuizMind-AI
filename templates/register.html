@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register – QuizMind AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="{{ url_for('index') }}" class="brand">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="QuizMind AI Logo">
+                <span>QuizMind <span class="accent">AI</span></span>
+            </a>
+            <div class="nav-actions">
+                <a href="{{ url_for('home') }}" class="btn btn-ghost btn-sm">Features</a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Login</a>
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Create Student Account</h1>
+                <p>Join QuizMind AI to generate quizzes and track your performance.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="alerts-stack">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                <span>{{ message }}</span>
+                                <button type="button" class="alert-close" aria-label="Close">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}">
+                <div class="form-group">
+                    <label class="form-label" for="name">Student Name</label>
+                    <input class="form-control" type="text" id="name" name="name" placeholder="e.g. Ayesha Khan" value="{{ name or '' }}" autocomplete="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="phone_number">Phone Number</label>
+                    <input class="form-control" type="tel" id="phone_number" name="phone_number" maxlength="30" placeholder="Enter your phone number" value="{{ phone_number or '' }}" autocomplete="tel" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input class="form-control" type="email" id="email" name="email" placeholder="student@example.com" value="{{ email or '' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password (min 6 characters)</label>
+                    <input class="form-control" type="password" id="password" name="password" minlength="6" placeholder="Create a strong password" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirm_password">Confirm Password</label>
+                    <input class="form-control" type="password" id="confirm_password" name="confirm_password" minlength="6" placeholder="Re-enter your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full btn-lg">Register Account</button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account? <a href="{{ url_for('login') }}">Log in here</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

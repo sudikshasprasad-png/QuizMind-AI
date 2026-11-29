@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}QuizMind AI{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="appSidebar">
+            <div class="sidebar-brand">
+                <a href="{{ url_for('dashboard') }}" class="brand">
+                    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="QuizMind AI Logo">
+                    <span>QuizMind <span class="accent">AI</span></span>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-label">Workspace</div>
+                <a href="{{ url_for('dashboard') }}" class="sidebar-link {% if active_page == 'dashboard' %}active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">&#8962;</span><span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('generate', mode='topic') }}" class="sidebar-link {% if active_page == 'generate' %}active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">&#10022;</span><span>Topic Quiz</span>
+                </a>
+                <a href="{{ url_for('generate', mode='pdf') }}" class="sidebar-link {% if active_page == 'pdf' %}active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">&#8593;</span><span>Upload PDF Quiz</span>
+                </a>
+                <a href="{{ url_for('topics') }}" class="sidebar-link {% if active_page == 'topics' %}active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">&#9733;</span><span>Practice Topics</span>
+                </a>
+
+                <div class="sidebar-section-label">Results &amp; Progress</div>
+                <a href="{{ url_for('history') }}" class="sidebar-link {% if active_page == 'history' %}active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">&#9636;</span><span>My Quizzes</span>
+                </a>
+                <a href="{{ url_for('analytics') }}" class="sidebar-link {% if active_page == 'analytics' %}active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">&#9637;</span><span>Analytics</span>
+                </a>
+
+                <div class="sidebar-section-label">Account &amp; Help</div>
+                <a href="{{ url_for('profile') }}" class="sidebar-link {% if active_page == 'profile' %}active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">&#9786;</span><span>Profile &amp; Settings</span>
+                </a>
+                <a href="{{ url_for('guide') }}" class="sidebar-link {% if active_page == 'guide' %}active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">&#9432;</span><span>Study Guide</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('profile') }}" class="user-chip" title="Manage Profile">
+                    <div class="avatar-circle">{{ (current_user_name or 'S')[0]|upper }}</div>
+                    <div class="user-chip-info">
+                        <strong>{{ current_user_name }}</strong>
+                        <span>{{ current_user_email }}</span>
+                    </div>
+                </a>
+                <a href="{{ url_for('logout') }}" class="sidebar-link logout-link">
+                    <span class="nav-icon" aria-hidden="true">&#8618;</span><span>Log out</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">&#9776;</button>
+                    <h1>{% block page_heading %}Student Workspace{% endblock %}</h1>
+                </div>
+                <div class="topbar-badges">
+                    <span class="tag {{ 'tag-blue' if live_ai_enabled else 'tag-amber' }}">
+                        {{ 'Live AI Connected' if live_ai_enabled else 'Demo AI Mode' }}
+                    </span>
+                    <a href="{{ url_for('topics') }}" class="btn btn-outline btn-sm">Practice Topics</a>
+                    <a href="{{ url_for('generate') }}" class="btn btn-primary btn-sm topbar-create">+ Create quiz</a>
+                </div>
+            </header>
+
+            <main class="main-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alerts-stack">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">
+                                    <span>{{ message }}</span>
+                                    <button type="button" class="alert-close" aria-label="Close">&times;</button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block scripts_extra %}{% endblock %}
+</body>
+</html>

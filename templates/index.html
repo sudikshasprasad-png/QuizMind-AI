@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMind AI – Smart Learning, Smarter Testing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="{{ url_for('index') }}" class="brand">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="QuizMind AI Logo">
+                <span>QuizMind <span class="accent">AI</span></span>
+            </a>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="#home">Home</a>
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#benefits">About</a>
+                {% if is_authenticated %}
+                    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Login</a>
+                {% endif %}
+            </nav>
+
+            <div class="nav-actions">
+                {% if is_authenticated %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Open Dashboard</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-ghost btn-sm">Login</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Get Started</a>
+                {% endif %}
+                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">&#9776;</button>
+            </div>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container" style="margin-top: 16px;">
+                <div class="alerts-stack">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <span>{{ message }}</span>
+                            <button type="button" class="alert-close" aria-label="Close">&times;</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <section class="hero" id="home">
+        <div class="container hero-grid">
+            <div>
+                <div class="pill-badge">Smart Learning, Smarter Testing</div>
+                <h1>Turn Any Topic or PDF into an <span class="highlight">AI-Powered Quiz</span> in Seconds.</h1>
+                <p class="lead">
+                    QuizMind AI helps students practice faster with automatic MCQ and True/False generation,
+                    difficulty controls, instant grading, AI explanations, and visual progress analytics.
+                </p>
+                <div class="hero-cta">
+                    <a href="{{ url_for('dashboard') if is_authenticated else url_for('register') }}" class="btn btn-primary btn-lg">
+                        Get Started Free
+                    </a>
+                    <a href="#features" class="btn btn-outline btn-lg">Explore Features</a>
+                </div>
+                <div class="hero-metrics">
+                    <div class="hero-metric">
+                        <strong>Topic &amp; PDF</strong>
+                        <span>Dual input sources</span>
+                    </div>
+                    <div class="hero-metric">
+                        <strong>MCQ &amp; T/F</strong>
+                        <span>Adaptive difficulty</span>
+                    </div>
+                    <div class="hero-metric">
+                        <strong>Instant AI</strong>
+                        <span>Detailed explanations</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-card">
+                <div class="hero-card-header">
+                    <div>
+                        <strong style="font-size: 0.95rem;">Database Management Systems</strong>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Question 2 of 5 &bull; Timed Mode</div>
+                    </div>
+                    <span class="tag tag-green">Medium</span>
+                </div>
+                <div class="mock-question">Which SQL constraint ensures each record in a table is uniquely identified?</div>
+                <div class="mock-option active">
+                    <span class="option-key" style="background: var(--primary); color: #fff; border-color: var(--primary);">A</span>
+                    <span>PRIMARY KEY</span>
+                </div>
+                <div class="mock-option">
+                    <span class="option-key">B</span>
+                    <span>DEFAULT</span>
+                </div>
+                <div class="mock-option">
+                    <span class="option-key">C</span>
+                    <span>CHECK</span>
+                </div>
+                <div class="mock-option">
+                    <span class="option-key">D</span>
+                    <span>INDEX</span>
+                </div>
+                <div class="mock-explanation">
+                    <strong>AI Explanation:</strong> A PRIMARY KEY uniquely identifies each row and automatically enforces NOT NULL and uniqueness.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-white" id="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Everything Students Need to Master Any Subject</h2>
+                <p>Built with Python, Flask, MySQL, and AI to streamline exam preparation and self-assessment.</p>
+            </div>
+            <div class="grid-3">
+                <div class="feature-card">
+                    <div class="icon-box">01</div>
+                    <h3>Topic-Based Generation</h3>
+                    <p>Type any subject, chapter, or technical concept and let AI craft targeted practice questions immediately.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon-box">02</div>
+                    <h3>PDF Study Material Upload</h3>
+                    <p>Upload lecture notes or textbooks in PDF format. PyPDF extracts key content and turns it into quizzes.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon-box">03</div>
+                    <h3>MCQ &amp; True/False Modes</h3>
+                    <p>Choose multiple-choice, true/false, or a mixed format tailored to Easy, Medium, or Hard difficulty.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon-box">04</div>
+                    <h3>Timed Quiz Interface</h3>
+                    <p>Practice under realistic exam conditions with question navigation, progress tracking, and a live countdown timer.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon-box">05</div>
+                    <h3>Automatic Evaluation</h3>
+                    <p>Answer keys stay securely on the server. Submissions are scored instantly with percentage calculations.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon-box">06</div>
+                    <h3>Analytics &amp; Quiz History</h3>
+                    <p>Track average scores, review past mistakes with AI explanations, and monitor growth with Chart.js graphs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <h2>How QuizMind AI Works</h2>
+                <p>Go from study notes to scored performance insights in four simple steps.</p>
+            </div>
+            <div class="grid-2">
+                <div class="step-card">
+                    <span class="step-num">1</span>
+                    <h3>Create Your Student Account</h3>
+                    <p>Register securely with hashed credentials to unlock your personal quiz history and analytics dashboard.</p>
+                </div>
+                <div class="step-card">
+                    <span class="step-num">2</span>
+                    <h3>Enter a Topic or Upload a PDF</h3>
+                    <p>Pick difficulty, question count, and format (MCQ, True/False, or Mixed) from your topic or lecture PDF.</p>
+                </div>
+                <div class="step-card">
+                    <span class="step-num">3</span>
+                    <h3>Take the Timed Quiz</h3>
+                    <p>Navigate smoothly between questions with saved selections and submit when ready for instant grading.</p>
+                </div>
+                <div class="step-card">
+                    <span class="step-num">4</span>
+                    <h3>Review Explanations &amp; Charts</h3>
+                    <p>See your marks, inspect AI-generated explanations for every question, and watch your score trend improve.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-white" id="benefits">
+        <div class="container">
+            <div class="cta-banner">
+                <div>
+                    <h2>Ready to Study Smarter with QuizMind AI?</h2>
+                    <p>Generate unlimited practice quizzes from your syllabus or PDF handouts and get instant feedback every time.</p>
+                </div>
+                <a href="{{ url_for('dashboard') if is_authenticated else url_for('register') }}" class="btn btn-white btn-lg">
+                    Start Practicing Now
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span>&copy; 2026 QuizMind AI &mdash; Smart Learning, Smarter Testing.</span>
+            <span>Built with Python, Flask, MySQL &amp; Chart.js</span>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

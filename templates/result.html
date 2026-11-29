@@ -1,0 +1,128 @@
+{% extends "_app_shell.html" %}
+{% set active_page = 'history' %}
+
+{% block title %}Quiz Result – QuizMind AI{% endblock %}
+{% block page_heading %}Quiz Results &amp; Explanations{% endblock %}
+
+{% block content %}
+<div class="result-summary-grid">
+    <div class="card result-overview">
+        <div class="result-headline">
+            <div>
+                <span class="eyebrow">QUIZ COMPLETE</span>
+                <h2>{{ result.topic }}</h2>
+                <div class="quiz-tags">
+                    <span class="tag tag-purple">{{ result.difficulty }}</span>
+                    <span class="tag tag-blue">{{ result.question_type }}</span>
+                    <span class="tag tag-amber">{{ result.time_taken_seconds }} sec</span>
+                </div>
+            </div>
+            <div class="result-score-ring" style="--score: {{ result.percentage }}%;">
+                <strong>{{ "%.0f"|format(result.percentage) }}%</strong>
+                <span>YOUR SCORE</span>
+            </div>
+        </div>
+
+        <div class="result-stats-grid">
+            <div class="result-stat">
+                <span>Total score</span>
+                <strong>{{ result.score }} <small>/ {{ result.total_questions }}</small></strong>
+            </div>
+            <div class="result-stat">
+                <span>Correct</span>
+                <strong class="correct-text">{{ correct_count }}</strong>
+            </div>
+            <div class="result-stat">
+                <span>To review</span>
+                <strong class="incorrect-text">{{ incorrect_count }}</strong>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{{ url_for('quiz', quiz_id=result.quiz_id) }}" class="btn btn-outline">Try again</a>
+            <a href="{{ url_for('generate') }}" class="btn btn-primary">Create another quiz</a>
+            <a href="{{ url_for('history') }}" class="btn btn-ghost">View progress</a>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <h3 class="card-title">Answer Breakdown</h3>
+        </div>
+        <div class="chart-box" style="height: 230px;">
+            <canvas id="resultBreakdownChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<h3 style="font-size: 1.15rem; font-weight: 800; margin: 24px 0 14px;">Detailed Question Review</h3>
+
+{% for item in review_items %}
+    {% set options_map = {
+        'A': item.option_a,
+        'B': item.option_b,
+        'C': item.option_c,
+        'D': item.option_d
+    } %}
+    <div class="review-card {{ 'is-correct' if item.is_correct else 'is-wrong' }}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px;">
+            <strong>Question {{ loop.index }}</strong>
+            {% if item.is_correct %}
+                <span class="tag tag-green">Correct</span>
+            {% else %}
+                <span class="tag tag-red">Incorrect</span>
+            {% endif %}
+        </div>
+
+        <p style="font-weight: 600; font-size: 1.02rem; margin-bottom: 12px;">{{ item.question_text }}</p>
+
+        {% if item.figure_svg or item.figure_path %}
+            <figure class="question-figure-box">
+                {% if item.figure_path %}
+                    <img src="{{ url_for('static', filename=item.figure_path) }}" alt="{{ item.figure_caption or 'Question Figure' }}" class="question-figure-img">
+                {% elif item.figure_svg %}
+                    <div class="question-figure-svg">{{ item.figure_svg | safe }}</div>
+                {% endif %}
+                {% if item.figure_caption %}
+                    <figcaption class="question-figure-caption">{{ item.figure_caption }}</figcaption>
+                {% endif %}
+            </figure>
+        {% endif %}
+
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.92rem;">
+            <div>
+                <span style="color: var(--text-muted);">Your Answer:</span>
+                {% if item.selected_answer %}
+                    <strong style="color: {{ 'var(--primary)' if item.is_correct else 'var(--danger)' }};">
+                        {{ item.selected_answer }} &mdash; {{ options_map.get(item.selected_answer, '') }}
+                    </strong>
+                {% else %}
+                    <strong style="color: var(--danger);">Not Answered</strong>
+                {% endif %}
+            </div>
+            <div>
+                <span style="color: var(--text-muted);">Correct Answer:</span>
+                <strong style="color: var(--primary-dark);">
+                    {{ item.correct_answer }} &mdash; {{ options_map.get(item.correct_answer, '') }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="explanation-box">
+            <strong>AI Explanation:</strong> {{ item.explanation }}
+        </div>
+    </div>
+{% endfor %}
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    window.QuizMindCharts.renderResultDoughnut(
+        "resultBreakdownChart",
+        {{ correct_count }},
+        {{ incorrect_count }}
+    );
+});
+</script>
+{% endblock %}

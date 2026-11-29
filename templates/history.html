@@ -1,0 +1,147 @@
+{% extends "_app_shell.html" %}
+{% set active_page = 'history' %}
+
+{% block title %}Quiz History &amp; Performance – QuizMind AI{% endblock %}
+{% block page_heading %}Quiz History &amp; Performance Analytics{% endblock %}
+
+{% block content %}
+<div id="performance">
+    <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="stat-card">
+            <div class="stat-label">Completed Attempts</div>
+            <div class="stat-value">{{ attempts|length }}</div>
+            <div class="stat-sub">Total evaluated quizzes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Overall Average</div>
+            <div class="stat-value">{{ overall_avg }}%</div>
+            <div class="stat-sub">Cumulative percentage</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Correct Answers</div>
+            <div class="stat-value">{{ total_correct }} / {{ total_answered }}</div>
+            <div class="stat-sub">Questions answered accurately</div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+                <h3 class="card-title">Score Trend Over Multiple Quizzes</h3>
+            </div>
+            <div class="chart-box">
+                <canvas id="historyTrendChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+                <h3 class="card-title">Average Accuracy by Difficulty</h3>
+            </div>
+            <div class="chart-box">
+                <canvas id="historyDifficultyChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <h3 class="card-title">Previous Quiz Attempts</h3>
+        <a href="{{ url_for('generate') }}" class="btn btn-primary btn-sm">+ New Quiz</a>
+    </div>
+
+    {% if attempts %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Topic</th>
+                        <th>Source</th>
+                        <th>Format</th>
+                        <th>Difficulty</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in attempts %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td><strong>{{ row.topic }}</strong></td>
+                            <td>
+                                <span class="tag {{ 'tag-blue' if row.source_type == 'pdf' else 'tag-green' }}">
+                                    {{ 'PDF' if row.source_type == 'pdf' else 'Topic' }}
+                                </span>
+                            </td>
+                            <td>{{ row.question_type }}</td>
+                            <td>{{ row.difficulty }}</td>
+                            <td>{{ row.score }} / {{ row.total_questions }}</td>
+                            <td><strong>{{ "%.1f"|format(row.percentage) }}%</strong></td>
+                            <td>
+                                <a href="{{ url_for('result', result_id=row.result_id) }}" class="btn btn-ghost btn-sm">Results</a>
+                                <a href="{{ url_for('quiz', quiz_id=row.quiz_id) }}" class="btn btn-outline btn-sm">Retake</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color: var(--text-muted); padding: 12px 0;">No completed quizzes yet. Generate and submit a quiz to see your history.</p>
+    {% endif %}
+</div>
+
+{% if created_quizzes %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Recently Generated Quizzes</h3>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Topic</th>
+                    <th>Difficulty</th>
+                    <th>Type</th>
+                    <th>Questions</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for q in created_quizzes %}
+                    <tr>
+                        <td><strong>{{ q.topic }}</strong></td>
+                        <td>{{ q.difficulty }}</td>
+                        <td>{{ q.question_type }}</td>
+                        <td>{{ q.total_questions }}</td>
+                        <td>
+                            <a href="{{ url_for('quiz', quiz_id=q.quiz_id) }}" class="btn btn-primary btn-sm">Attempt Quiz</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    window.QuizMindCharts.renderLineTrend(
+        "historyTrendChart",
+        {{ trend_labels | tojson }},
+        {{ trend_scores | tojson }}
+    );
+    window.QuizMindCharts.renderDifficultyBar(
+        "historyDifficultyChart",
+        {{ diff_labels | tojson }},
+        {{ diff_averages | tojson }}
+    );
+});
+</script>
+{% endblock %}
