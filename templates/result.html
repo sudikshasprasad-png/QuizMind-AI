@@ -38,10 +38,11 @@
             </div>
         </div>
 
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <div class="no-print" style="display: flex; gap: 10px; flex-wrap: wrap;">
             <a href="{{ url_for('quiz', quiz_id=result.quiz_id) }}" class="btn btn-outline">Try again</a>
+            <a href="{{ url_for('flashcards', quiz_id=result.quiz_id) }}" class="btn btn-outline">Study Flashcards</a>
+            <button type="button" class="btn btn-ghost" onclick="window.print()">Print / Save PDF</button>
             <a href="{{ url_for('generate') }}" class="btn btn-primary">Create another quiz</a>
-            <a href="{{ url_for('history') }}" class="btn btn-ghost">View progress</a>
         </div>
     </div>
 
@@ -55,7 +56,14 @@
     </div>
 </div>
 
-<h3 style="font-size: 1.15rem; font-weight: 800; margin: 24px 0 14px;">Detailed Question Review</h3>
+<div class="review-header-bar">
+    <h3 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Detailed Question Review</h3>
+    <div class="review-filter-group no-print" role="group" aria-label="Filter reviewed questions">
+        <button type="button" class="btn btn-sm btn-primary" data-review-filter="all">All ({{ review_items|length }})</button>
+        <button type="button" class="btn btn-sm btn-outline" data-review-filter="wrong">Incorrect ({{ incorrect_count }})</button>
+        <button type="button" class="btn btn-sm btn-outline" data-review-filter="correct">Correct ({{ correct_count }})</button>
+    </div>
+</div>
 
 {% for item in review_items %}
     {% set options_map = {
@@ -64,7 +72,7 @@
         'C': item.option_c,
         'D': item.option_d
     } %}
-    <div class="review-card {{ 'is-correct' if item.is_correct else 'is-wrong' }}">
+    <div class="review-card {{ 'is-correct' if item.is_correct else 'is-wrong' }}" data-review-status="{{ 'correct' if item.is_correct else 'wrong' }}">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px;">
             <strong>Question {{ loop.index }}</strong>
             {% if item.is_correct %}

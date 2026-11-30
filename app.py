@@ -1,3 +1,5 @@
+import csv
+import io
 import os
 import uuid
 from functools import wraps
@@ -5,6 +7,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from flask import (
     Flask,
+    Response,
     flash,
     jsonify,
     redirect,
@@ -872,6 +875,147 @@ def profile():
 @login_required
 def guide():
     return render_template("guide.html")
+
+
+@app.route("/flashcards")
+@app.route("/flashcards/<int:quiz_id>")
+@login_required
+def flashcards(quiz_id=None):
+    user_id = session["user_id"]
+    conn = get_connection()
+    cur = conn.cursor(dictionary=True)
+    try:
+        cur.execute(
+            """
+            SELECT quiz_id, topic, difficulty, question_type, total_questions
+            FROM quizzes
+            WHERE user_id = %s
+            ORDER BY quiz_id DESC
+            """,
+            (user_id,),
+        )
+        all_quizzes = cur.fetchall()
+        if not all_quizzes:
+            flash("Generate a quiz first to study with flashcards.", "info")
+            return redirect(url_for("generate"))
+
+        target_id = quiz_id or session.get("active_quiz_id") or all_quizzes[0]["quiz_id"]
+        selected_quiz = next((q for q in all_quizzes if q["quiz_id"] == target_id), all_quizzes[0])
+
+        cur.execute(
+            """
+            SELECT question_id, question_text, question_type,
+                   option_a, option_b, option_c, option_d,
+                   correct_answer, explanation,
+                   figure_svg, figure_path, figure_caption
+            FROM questions
+            WHERE quiz_id = %s
+            ORDER BY question_id ASC
+            """,
+            (selected_quiz["quiz_id"],),
+        )
+        raw_cards = cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
+
+    cards = []
+    for c in raw_cards:
+        opts = {"A": c["option_a"], "B": c["option_b"], "C": c["option_c"], "D": c["option_d"]}
+        ans_key = (c["correct_answer"] or "A").strip().upper()
+        cards.append({
+            "question_id": c["question_id"],
+            "question_text": c["question_text"],
+            "question_type": c["question_type"],
+            "answer_key": ans_key,
+            "answer_text": opts.get(ans_key) or ans_key,
+            "explanation": c["explanation"],
+            "figure_svg": c["figure_svg"],
+            "figure_path": c["figure_path"],
+            "figure_caption": c["figure_caption"],
+        })
+
+    return render_template(
+        "flashcards.html",
+        quiz=selected_quiz,
+        cards=cards,
+        all_quizzes=all_quizzes,
+    )
+
+
+@app.route("/history/export")
+@login_required
+def export_history():
+    user_id = session["user_id"]
+    conn = get_connection()
+    cur = conn.cursor(dictionary=True)
+    try:
+        cur.execute(
+            """
+            SELECT
+                q.topic, q.source_type, q.question_type, q.difficulty,
+                r.score, r.total_questions, r.percentage, r.time_taken_seconds, r.submitted_at
+            FROM results r
+            JOIN quizzes q ON r.quiz_id = q.quiz_id
+            WHERE r.user_id = %s
+            ORDER BY r.result_id DESC
+            """,
+            (user_id,),
+        )
+        rows = cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow([
+        "Topic", "Source", "Format", "Difficulty",
+        "Score", "Total Questions", "Percentage (%)", "Time Taken (s)", "Submitted At",
+    ])
+    for r in rows:
+        writer.writerow([
+            r["topic"],
+            "PDF" if r["source_type"] == "pdf" else "Topic",
+            r["question_type"],
+            r["difficulty"],
+            r["score"],
+            r["total_questions"],
+            round(float(r["percentage"]), 1),
+            r["time_taken_seconds"],
+            r["submitted_at"],
+        ])
+
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=quizmind_history.csv"},
+    )
+
+
+@app.route("/quiz/<int:quiz_id>/delete", methods=["POST"])
+@login_required
+def delete_quiz(quiz_id):
+    user_id = session["user_id"]
+    conn = get_connection()
+    cur = conn.cursor(dictionary=True)
+    try:
+        cur.execute("SELECT user_id FROM quizzes WHERE quiz_id = %s", (quiz_id,))
+        row = cur.fetchone()
+        if not row or row["user_id"] != user_id:
+            flash("Quiz not found or access denied.", "danger")
+            return redirect(url_for("history"))
+
+        cur.execute("DELETE FROM quizzes WHERE quiz_id = %s AND user_id = %s", (quiz_id, user_id))
+        conn.commit()
+        if session.get("active_quiz_id") == quiz_id:
+            session.pop("active_quiz_id", None)
+        flash("Quiz deleted from your library.", "info")
+    finally:
+        cur.close()
+        conn.close()
+
+    return redirect(url_for("history"))
 
 
 @app.route("/quiz/<int:quiz_id>/live-marks", methods=["POST"])

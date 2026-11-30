@@ -34,6 +34,9 @@
                 <a href="{{ url_for('topics') }}" class="sidebar-link {% if active_page == 'topics' %}active{% endif %}">
                     <span class="nav-icon" aria-hidden="true">&#9733;</span><span>Practice Topics</span>
                 </a>
+                <a href="{{ url_for('flashcards') }}" class="sidebar-link {% if active_page == 'flashcards' %}active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">&#9635;</span><span>Flashcards</span>
+                </a>
 
                 <div class="sidebar-section-label">Results &amp; Progress</div>
                 <a href="{{ url_for('history') }}" class="sidebar-link {% if active_page == 'history' %}active{% endif %}">

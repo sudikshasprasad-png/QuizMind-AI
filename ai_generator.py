@@ -596,14 +596,9 @@ def _generate_from_pdf_locally(
             make_true = rng.choice([True, False])
             if make_true:
                 statement = sentence.rstrip(".")
-                prompt_prefix = rng.choice([
-                    "Based on your PDF, evaluate this statement:",
-                    "According to the uploaded notes, is this statement accurate?",
-                    "Verify from your study material:",
-                ])
-                q_text = f"[{difficulty}] {prompt_prefix} \"{statement}.\""
+                q_text = f"{statement}."
                 answer = "A"
-                explanation = f"According to the uploaded document: \"{sentence}\""
+                explanation = f"This statement is accurate: \"{sentence}\""
             else:
                 if unique_cands:
                     target = unique_cands[attempt_no % len(unique_cands)]
@@ -611,15 +606,10 @@ def _generate_from_pdf_locally(
                     replacement = rng.choice(replacements) if replacements else "unrelated"
                     statement = re.sub(rf"\b{re.escape(target)}\b", replacement, sentence, count=1).rstrip(".")
                 else:
-                    statement = f"The document states the opposite of: {sentence.rstrip('.')}"
-                prompt_prefix = rng.choice([
-                    "Based on the uploaded document, evaluate this statement:",
-                    "True or False according to your PDF:",
-                    "Check this claim against your uploaded PDF:",
-                ])
-                q_text = f"[{difficulty}] {prompt_prefix} \"{statement}.\""
+                    statement = f"It is never true that {sentence[0].lower()}{sentence[1:].rstrip('.')}"
+                q_text = f"{statement}."
                 answer = "B"
-                explanation = f"This statement is false. The document actually states: \"{sentence}\""
+                explanation = f"This statement is false. The accurate statement is: \"{sentence}\""
 
             return {
                 "question": q_text,
@@ -649,20 +639,20 @@ def _generate_from_pdf_locally(
                 if mutated != accurate_opt and mutated not in false_opts:
                     false_opts.append(mutated)
             while len(false_opts) < 3:
-                false_opts.append(f"None of the concepts in '{correct_word}' apply to this topic ({len(false_opts) + 1}).")
+                false_opts.append(f"None of the principles related to '{correct_word}' apply here ({len(false_opts) + 1}).")
 
             option_values = [accurate_opt] + false_opts[:3]
             rng.shuffle(option_values)
             letters = ["A", "B", "C", "D"]
             options = dict(zip(letters, option_values))
             answer = letters[option_values.index(accurate_opt)]
-            q_text = f"[{difficulty}] Which statement accurately reflects your uploaded PDF regarding '{correct_word}'?"
+            q_text = f"Which of the following statements about '{correct_word}' is accurate?"
             return {
                 "question": q_text,
                 "question_type": "MCQ",
                 "options": options,
                 "answer": answer,
-                "explanation": f"Your document states: \"{sentence}\"",
+                "explanation": f"Verified explanation: \"{sentence}\"",
                 "figure_svg": fig_svg,
                 "figure_path": fig_path,
                 "figure_caption": fig_caption,
@@ -670,7 +660,7 @@ def _generate_from_pdf_locally(
 
         blanked = re.sub(rf"\b{re.escape(correct_word)}\b", "______", sentence, count=1)
         if "______" not in blanked:
-            blanked = f"Which key term completes this concept from the document: {sentence}"
+            blanked = f"Which key term completes this concept: {sentence}"
 
         distractors = [v for v in vocab if v.lower() != correct_word.lower()]
         rng.shuffle(distractors)
@@ -682,17 +672,14 @@ def _generate_from_pdf_locally(
         options = dict(zip(letters, option_values))
         answer = letters[option_values.index(correct_word)]
 
-        if style == "term_match":
-            q_text = f"[{difficulty}] Identify the missing term in this passage from your PDF: \"{blanked}\""
-        else:
-            q_text = f"[{difficulty}] Complete this concept from your uploaded PDF: \"{blanked}\""
+        q_text = blanked
 
         return {
             "question": q_text,
             "question_type": "MCQ",
             "options": options,
             "answer": answer,
-            "explanation": f"The original document passage reads: \"{sentence}\"",
+            "explanation": f"Complete statement: \"{sentence}\"",
             "figure_svg": fig_svg,
             "figure_path": fig_path,
             "figure_caption": fig_caption,
@@ -814,7 +801,7 @@ def _generate_from_topic_locally(topic: str, difficulty: str, num_questions: int
             if question_type == "True/False":
                 idx_num = len(results) + 1
                 item = {
-                    "question": f"[{difficulty}] Based on the workflow diagram below, Validation occurs before Output in {topic}.",
+                    "question": f"Based on the workflow diagram below, Validation occurs before Output in {topic}.",
                     "question_type": "True/False",
                     "options": {"A": "True", "B": "False"},
                     "answer": "A",
@@ -824,12 +811,12 @@ def _generate_from_topic_locally(topic: str, difficulty: str, num_questions: int
                     item["figure_svg"] = _SVG_PROCESS_PIPELINE
                     item["figure_caption"] = f"Figure: {topic[:40]} Process Flow"
                 else:
-                    item["question"] = f"[{difficulty}] Understanding core terminology and cause-and-effect relationships is essential in {topic} (Concept #{idx_num})."
+                    item["question"] = f"Understanding core terminology and cause-and-effect relationships is essential in {topic} (Concept #{idx_num})."
                     item["explanation"] = f"Foundational terminology and causal reasoning are critical for mastering {topic}."
                 results.append(item)
             else:
                 results.append({
-                    "question": f"[{difficulty}] Which strategy best supports effective problem-solving in {topic} (Item #{len(results) + 1})?",
+                    "question": f"Which strategy best supports effective problem-solving in {topic} (Item #{len(results) + 1})?",
                     "question_type": "MCQ",
                     "options": {
                         "A": f"Applying systematic analysis grounded in {topic} fundamentals",

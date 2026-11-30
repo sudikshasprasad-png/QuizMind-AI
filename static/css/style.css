@@ -2536,3 +2536,161 @@ body {
     font-weight: 600;
     color: var(--primary-dark);
 }
+
+/* ---------- Flagged Question, Shortcuts, Filters, Flashcards & Print ---------- */
+.legend-flagged {
+    background: #f59e0b;
+}
+
+.q-pill.flagged {
+    border-color: #f59e0b;
+    position: relative;
+}
+
+.q-pill.flagged::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #f59e0b;
+    border: 1.5px solid #ffffff;
+}
+
+.btn-flagged-active {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #b45309;
+}
+
+.quiz-shortcuts-hint {
+    margin-top: 12px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-align: right;
+}
+
+.review-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px 0 14px;
+}
+
+.review-filter-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.history-filters {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.flashcards-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.flashcards-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.flashcard-stage {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.flashcard-card {
+    background: #ffffff;
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 18px;
+    min-height: 320px;
+    padding: 34px 32px;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.flashcard-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+.flashcard-face {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.flashcard-question {
+    font-size: 1.24rem;
+    line-height: 1.5;
+    color: var(--text-main);
+}
+
+.flashcard-answer {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+}
+
+.flashcard-hint {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+}
+
+.flashcard-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18px;
+}
+
+@media (max-width: 720px) {
+    .history-filters {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    .sidebar,
+    .topbar,
+    .no-print {
+        display: none !important;
+    }
+    .app-shell,
+    .main-area,
+    .main-content {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+    }
+    .card,
+    .review-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+}

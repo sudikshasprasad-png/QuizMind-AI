@@ -1,0 +1,54 @@
+{% extends "_app_shell.html" %}
+{% set active_page = 'flashcards' %}
+
+{% block title %}Flashcards – {{ quiz.topic }} – QuizMind AI{% endblock %}
+{% block page_heading %}Flashcard Study Mode{% endblock %}
+
+{% block content %}
+<div class="flashcards-toolbar">
+    <div>
+        <span class="eyebrow">ACTIVE RECALL DECK</span>
+        <h2 style="font-size: 1.3rem; font-weight: 800;">{{ quiz.topic }}</h2>
+        <div class="quiz-tags" style="margin-top: 6px;">
+            <span class="tag tag-purple">{{ quiz.difficulty }}</span>
+            <span class="tag tag-blue" id="flashcardCounter">Card 1 of {{ cards|length }}</span>
+        </div>
+    </div>
+
+    <div class="flashcards-actions">
+        <select class="form-control" id="deckSelector" style="min-width: 220px;" aria-label="Choose quiz deck">
+            {% for item in all_quizzes %}
+                <option value="{{ url_for('flashcards', quiz_id=item.quiz_id) }}" {% if item.quiz_id == quiz.quiz_id %}selected{% endif %}>
+                    {{ item.topic[:42] }} ({{ item.total_questions }}q)
+                </option>
+            {% endfor %}
+        </select>
+        <button type="button" class="btn btn-outline btn-sm" id="shuffleDeckBtn">Shuffle</button>
+        <a href="{{ url_for('quiz', quiz_id=quiz.quiz_id) }}" class="btn btn-primary btn-sm">Take Quiz</a>
+    </div>
+</div>
+
+<div class="flashcard-stage" id="flashcardStage" data-cards='{{ cards | tojson | e }}'>
+    <div class="flashcard-card" id="flashcardBox" tabindex="0" role="button" aria-label="Flip flashcard">
+        <div class="flashcard-face" id="flashcardFront">
+            <span class="tag tag-blue">QUESTION</span>
+            <h3 class="flashcard-question" id="fcQuestionText"></h3>
+            <div id="fcFigureContainer"></div>
+            <p class="flashcard-hint">Click card or press Space to reveal answer</p>
+        </div>
+
+        <div class="flashcard-face flashcard-back is-hidden" id="flashcardBack">
+            <span class="tag tag-green">ANSWER &amp; EXPLANATION</span>
+            <div class="flashcard-answer" id="fcAnswerText"></div>
+            <div class="explanation-box" id="fcExplanationText" style="text-align: left; width: 100%;"></div>
+            <p class="flashcard-hint">Click card or press Space to view question</p>
+        </div>
+    </div>
+
+    <div class="flashcard-controls">
+        <button type="button" class="btn btn-outline" id="fcPrevBtn">&larr; Previous</button>
+        <button type="button" class="btn btn-primary" id="fcFlipBtn">Flip Card</button>
+        <button type="button" class="btn btn-outline" id="fcNextBtn">Next &rarr;</button>
+    </div>
+</div>
+{% endblock %}

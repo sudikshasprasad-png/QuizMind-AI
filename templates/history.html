@@ -48,12 +48,32 @@
 <div class="card" style="margin-top: 24px;">
     <div class="card-header">
         <h3 class="card-title">Previous Quiz Attempts</h3>
-        <a href="{{ url_for('generate') }}" class="btn btn-primary btn-sm">+ New Quiz</a>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            {% if attempts %}
+                <a href="{{ url_for('export_history') }}" class="btn btn-outline btn-sm">Export CSV</a>
+            {% endif %}
+            <a href="{{ url_for('generate') }}" class="btn btn-primary btn-sm">+ New Quiz</a>
+        </div>
     </div>
 
     {% if attempts %}
+        <div class="history-filters">
+            <input type="search" class="form-control" id="historySearchInput" placeholder="Search by topic..." aria-label="Search quiz history">
+            <select class="form-control" id="historySourceFilter" aria-label="Filter by source">
+                <option value="all">All Sources</option>
+                <option value="topic">Topic</option>
+                <option value="pdf">PDF</option>
+            </select>
+            <select class="form-control" id="historyDiffFilter" aria-label="Filter by difficulty">
+                <option value="all">All Difficulties</option>
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+            </select>
+        </div>
+
         <div class="table-wrap">
-            <table class="data-table">
+            <table class="data-table" id="historyAttemptsTable">
                 <thead>
                     <tr>
                         <th>#</th>
@@ -68,7 +88,7 @@
                 </thead>
                 <tbody>
                     {% for row in attempts %}
-                        <tr>
+                        <tr data-topic="{{ row.topic|lower }}" data-source="{{ row.source_type }}" data-difficulty="{{ row.difficulty }}">
                             <td>{{ loop.index }}</td>
                             <td><strong>{{ row.topic }}</strong></td>
                             <td>
@@ -80,8 +100,9 @@
                             <td>{{ row.difficulty }}</td>
                             <td>{{ row.score }} / {{ row.total_questions }}</td>
                             <td><strong>{{ "%.1f"|format(row.percentage) }}%</strong></td>
-                            <td>
+                            <td style="white-space: nowrap;">
                                 <a href="{{ url_for('result', result_id=row.result_id) }}" class="btn btn-ghost btn-sm">Results</a>
+                                <a href="{{ url_for('flashcards', quiz_id=row.quiz_id) }}" class="btn btn-ghost btn-sm">Flashcards</a>
                                 <a href="{{ url_for('quiz', quiz_id=row.quiz_id) }}" class="btn btn-outline btn-sm">Retake</a>
                             </td>
                         </tr>
@@ -107,7 +128,7 @@
                     <th>Difficulty</th>
                     <th>Type</th>
                     <th>Questions</th>
-                    <th>Action</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -117,8 +138,12 @@
                         <td>{{ q.difficulty }}</td>
                         <td>{{ q.question_type }}</td>
                         <td>{{ q.total_questions }}</td>
-                        <td>
+                        <td style="display: flex; gap: 8px; flex-wrap: wrap;">
                             <a href="{{ url_for('quiz', quiz_id=q.quiz_id) }}" class="btn btn-primary btn-sm">Attempt Quiz</a>
+                            <a href="{{ url_for('flashcards', quiz_id=q.quiz_id) }}" class="btn btn-outline btn-sm">Flashcards</a>
+                            <form method="POST" action="{{ url_for('delete_quiz', quiz_id=q.quiz_id) }}" onsubmit="return confirm('Delete this quiz and its results?');" style="display:inline;">
+                                <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--danger);">Delete</button>
+                            </form>
                         </td>
                     </tr>
                 {% endfor %}

@@ -118,6 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const pills = Array.from(document.querySelectorAll(".q-pill"));
         const prevBtn = document.getElementById("prevQuestionBtn");
         const nextBtn = document.getElementById("nextQuestionBtn");
+        const flagBtn = document.getElementById("flagQuestionBtn");
         const submitBtn = document.getElementById("submitQuizBtn");
         const progressFill = document.getElementById("quizProgressFill");
         const answeredCounter = document.getElementById("answeredCounter");
@@ -127,17 +128,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const quizId = quizForm.dataset.quizId || "0";
         const storageKey = `quizmind_answers_${quizId}`;
+        const flagStorageKey = `quizmind_flags_${quizId}`;
         const totalSeconds = parseInt(quizForm.dataset.totalSeconds || "300", 10);
         let remainingSeconds = totalSeconds;
         let currentIndex = 0;
         let isAutoSubmitting = false;
 
-        // Restore saved selections in current browser session
+        // Restore saved selections & flags in current browser session
         let savedSelections = {};
+        let flaggedIndices = new Set();
         try {
             savedSelections = JSON.parse(sessionStorage.getItem(storageKey) || "{}");
+            const rawFlags = JSON.parse(sessionStorage.getItem(flagStorageKey) || "[]");
+            if (Array.isArray(rawFlags)) flaggedIndices = new Set(rawFlags);
         } catch (err) {
             savedSelections = {};
+            flaggedIndices = new Set();
         }
 
         const applySavedSelections = () => {
@@ -171,6 +177,31 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         };
 
+        const refreshFlagUI = () => {
+            pills.forEach((pill, i) => {
+                pill.classList.toggle("flagged", flaggedIndices.has(i));
+            });
+            if (flagBtn) {
+                const isFlagged = flaggedIndices.has(currentIndex);
+                flagBtn.classList.toggle("btn-flagged-active", isFlagged);
+                flagBtn.textContent = isFlagged ? "\u2691 Flagged" : "\u2691 Flag for review";
+            }
+        };
+
+        const toggleFlagCurrent = () => {
+            if (flaggedIndices.has(currentIndex)) {
+                flaggedIndices.delete(currentIndex);
+            } else {
+                flaggedIndices.add(currentIndex);
+            }
+            try {
+                sessionStorage.setItem(flagStorageKey, JSON.stringify(Array.from(flaggedIndices)));
+            } catch (err) {
+                // ignore storage errors
+            }
+            refreshFlagUI();
+        };
+
         const showSlide = (idx) => {
             if (idx < 0 || idx >= slides.length) return;
             currentIndex = idx;
@@ -179,6 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (prevBtn) prevBtn.disabled = idx === 0;
             if (nextBtn) nextBtn.style.display = idx === slides.length - 1 ? "none" : "inline-flex";
+            refreshFlagUI();
         };
 
         applySavedSelections();
@@ -203,8 +235,36 @@ document.addEventListener("DOMContentLoaded", () => {
         if (nextBtn) {
             nextBtn.addEventListener("click", () => showSlide(currentIndex + 1));
         }
+        if (flagBtn) {
+            flagBtn.addEventListener("click", toggleFlagCurrent);
+        }
         pills.forEach((pill, idx) => {
             pill.addEventListener("click", () => showSlide(idx));
+        });
+
+        // Keyboard shortcuts during quiz attempt
+        document.addEventListener("keydown", (e) => {
+            const tag = e.target && e.target.tagName;
+            if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+                if (e.target.type !== "radio") return;
+            }
+            if (e.key === "ArrowLeft") {
+                showSlide(currentIndex - 1);
+            } else if (e.key === "ArrowRight") {
+                showSlide(currentIndex + 1);
+            } else if (e.key === "f" || e.key === "F") {
+                e.preventDefault();
+                toggleFlagCurrent();
+            } else if (["1", "2", "3", "4"].includes(e.key)) {
+                const activeSlide = slides[currentIndex];
+                if (!activeSlide) return;
+                const radios = activeSlide.querySelectorAll("input[type='radio']");
+                const targetRadio = radios[parseInt(e.key, 10) - 1];
+                if (targetRadio) {
+                    targetRadio.checked = true;
+                    targetRadio.dispatchEvent(new Event("change", { bubbles: true }));
+                }
+            }
         });
 
         const formatTime = (secs) => {
@@ -252,11 +312,156 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             }
             sessionStorage.removeItem(storageKey);
+            sessionStorage.removeItem(flagStorageKey);
             if (submitBtn) {
                 submitBtn.disabled = true;
                 submitBtn.textContent = "Evaluating Answers...";
             }
         });
+    }
+
+    // 7. Result page question review filter (All / Incorrect / Correct)
+    const reviewFilterBtns = document.querySelectorAll("[data-review-filter]");
+    const reviewCards = document.querySelectorAll(".review-card[data-review-status]");
+    if (reviewFilterBtns.length && reviewCards.length) {
+        reviewFilterBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const mode = btn.dataset.reviewFilter;
+                reviewFilterBtns.forEach((b) => {
+                    b.classList.toggle("btn-primary", b === btn);
+                    b.classList.toggle("btn-outline", b !== btn);
+                });
+                reviewCards.forEach((card) => {
+                    const status = card.dataset.reviewStatus;
+                    const visible = mode === "all" || status === mode;
+                    card.classList.toggle("is-hidden", !visible);
+                });
+            });
+        });
+    }
+
+    // 8. History table live search & filtering
+    const historySearch = document.getElementById("historySearchInput");
+    const historySource = document.getElementById("historySourceFilter");
+    const historyDiff = document.getElementById("historyDiffFilter");
+    const historyTable = document.getElementById("historyAttemptsTable");
+    if (historyTable && (historySearch || historySource || historyDiff)) {
+        const rows = Array.from(historyTable.querySelectorAll("tbody tr"));
+        const applyHistoryFilters = () => {
+            const q = (historySearch ? historySearch.value : "").trim().toLowerCase();
+            const src = historySource ? historySource.value : "all";
+            const diff = historyDiff ? historyDiff.value : "all";
+            rows.forEach((row) => {
+                const topic = row.dataset.topic || "";
+                const rSrc = row.dataset.source || "";
+                const rDiff = row.dataset.difficulty || "";
+                const ok = (!q || topic.includes(q))
+                    && (src === "all" || rSrc === src)
+                    && (diff === "all" || rDiff === diff);
+                row.style.display = ok ? "" : "none";
+            });
+        };
+        if (historySearch) historySearch.addEventListener("input", applyHistoryFilters);
+        if (historySource) historySource.addEventListener("change", applyHistoryFilters);
+        if (historyDiff) historyDiff.addEventListener("change", applyHistoryFilters);
+    }
+
+    // 9. Flashcards study mode
+    const fcStage = document.getElementById("flashcardStage");
+    if (fcStage) {
+        let cards = [];
+        try {
+            cards = JSON.parse(fcStage.dataset.cards || "[]");
+        } catch (err) {
+            cards = [];
+        }
+        let cardIdx = 0;
+        let isFlipped = false;
+
+        const deckSelector = document.getElementById("deckSelector");
+        const shuffleBtn = document.getElementById("shuffleDeckBtn");
+        const fcBox = document.getElementById("flashcardBox");
+        const fcFront = document.getElementById("flashcardFront");
+        const fcBack = document.getElementById("flashcardBack");
+        const fcCounter = document.getElementById("flashcardCounter");
+        const fcQuestion = document.getElementById("fcQuestionText");
+        const fcFigure = document.getElementById("fcFigureContainer");
+        const fcAnswer = document.getElementById("fcAnswerText");
+        const fcExplanation = document.getElementById("fcExplanationText");
+        const fcPrev = document.getElementById("fcPrevBtn");
+        const fcNext = document.getElementById("fcNextBtn");
+        const fcFlip = document.getElementById("fcFlipBtn");
+
+        const renderCard = () => {
+            if (!cards.length) return;
+            const c = cards[cardIdx];
+            isFlipped = false;
+            if (fcFront) fcFront.classList.remove("is-hidden");
+            if (fcBack) fcBack.classList.add("is-hidden");
+            if (fcCounter) fcCounter.textContent = `Card ${cardIdx + 1} of ${cards.length}`;
+            if (fcQuestion) fcQuestion.textContent = c.question_text || "";
+            if (fcAnswer) fcAnswer.textContent = `${c.answer_key}: ${c.answer_text}`;
+            if (fcExplanation) fcExplanation.innerHTML = `<strong>Explanation:</strong> ${c.explanation || ""}`;
+
+            if (fcFigure) {
+                fcFigure.innerHTML = "";
+                if (c.figure_path) {
+                    const fig = document.createElement("figure");
+                    fig.className = "question-figure-box";
+                    const img = document.createElement("img");
+                    img.src = `/static/${c.figure_path}`;
+                    img.alt = c.figure_caption || "Flashcard Figure";
+                    img.className = "question-figure-img";
+                    fig.appendChild(img);
+                    fcFigure.appendChild(fig);
+                } else if (c.figure_svg) {
+                    const fig = document.createElement("figure");
+                    fig.className = "question-figure-box";
+                    const wrap = document.createElement("div");
+                    wrap.className = "question-figure-svg";
+                    wrap.innerHTML = c.figure_svg;
+                    fig.appendChild(wrap);
+                    fcFigure.appendChild(fig);
+                }
+            }
+            if (fcPrev) fcPrev.disabled = cardIdx === 0;
+            if (fcNext) fcNext.disabled = cardIdx === cards.length - 1;
+        };
+
+        const flipCard = () => {
+            isFlipped = !isFlipped;
+            if (fcFront) fcFront.classList.toggle("is-hidden", isFlipped);
+            if (fcBack) fcBack.classList.toggle("is-hidden", !isFlipped);
+        };
+
+        if (deckSelector) {
+            deckSelector.addEventListener("change", () => {
+                if (deckSelector.value) window.location.href = deckSelector.value;
+            });
+        }
+        if (shuffleBtn) {
+            shuffleBtn.addEventListener("click", () => {
+                for (let i = cards.length - 1; i > 0; i -= 1) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [cards[i], cards[j]] = [cards[j], cards[i]];
+                }
+                cardIdx = 0;
+                renderCard();
+            });
+        }
+        if (fcBox) fcBox.addEventListener("click", flipCard);
+        if (fcFlip) fcFlip.addEventListener("click", flipCard);
+        if (fcPrev) fcPrev.addEventListener("click", () => { if (cardIdx > 0) { cardIdx -= 1; renderCard(); } });
+        if (fcNext) fcNext.addEventListener("click", () => { if (cardIdx < cards.length - 1) { cardIdx += 1; renderCard(); } });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.target && e.target.tagName === "SELECT") return;
+            if (e.key === "ArrowLeft" && cardIdx > 0) { cardIdx -= 1; renderCard(); }
+            else if (e.key === "ArrowRight" && cardIdx < cards.length - 1) { cardIdx += 1; renderCard(); }
+            else if (e.key === " ") { e.preventDefault(); flipCard(); }
+        });
+
+        renderCard();
     }
 });
 
