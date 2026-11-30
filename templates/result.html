@@ -40,7 +40,6 @@
 
         <div class="no-print" style="display: flex; gap: 10px; flex-wrap: wrap;">
             <a href="{{ url_for('quiz', quiz_id=result.quiz_id) }}" class="btn btn-outline">Try again</a>
-            <a href="{{ url_for('flashcards', quiz_id=result.quiz_id) }}" class="btn btn-outline">Study Flashcards</a>
             <button type="button" class="btn btn-ghost" onclick="window.print()">Print / Save PDF</button>
             <a href="{{ url_for('generate') }}" class="btn btn-primary">Create another quiz</a>
         </div>

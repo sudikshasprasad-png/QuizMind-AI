@@ -102,7 +102,6 @@
                             <td><strong>{{ "%.1f"|format(row.percentage) }}%</strong></td>
                             <td style="white-space: nowrap;">
                                 <a href="{{ url_for('result', result_id=row.result_id) }}" class="btn btn-ghost btn-sm">Results</a>
-                                <a href="{{ url_for('flashcards', quiz_id=row.quiz_id) }}" class="btn btn-ghost btn-sm">Flashcards</a>
                                 <a href="{{ url_for('quiz', quiz_id=row.quiz_id) }}" class="btn btn-outline btn-sm">Retake</a>
                             </td>
                         </tr>
@@ -140,7 +139,6 @@
                         <td>{{ q.total_questions }}</td>
                         <td style="display: flex; gap: 8px; flex-wrap: wrap;">
                             <a href="{{ url_for('quiz', quiz_id=q.quiz_id) }}" class="btn btn-primary btn-sm">Attempt Quiz</a>
-                            <a href="{{ url_for('flashcards', quiz_id=q.quiz_id) }}" class="btn btn-outline btn-sm">Flashcards</a>
                             <form method="POST" action="{{ url_for('delete_quiz', quiz_id=q.quiz_id) }}" onsubmit="return confirm('Delete this quiz and its results?');" style="display:inline;">
                                 <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--danger);">Delete</button>
                             </form>

@@ -31,12 +31,6 @@
                 <a href="{{ url_for('generate', mode='pdf') }}" class="sidebar-link {% if active_page == 'pdf' %}active{% endif %}">
                     <span class="nav-icon" aria-hidden="true">&#8593;</span><span>Upload PDF Quiz</span>
                 </a>
-                <a href="{{ url_for('topics') }}" class="sidebar-link {% if active_page == 'topics' %}active{% endif %}">
-                    <span class="nav-icon" aria-hidden="true">&#9733;</span><span>Practice Topics</span>
-                </a>
-                <a href="{{ url_for('flashcards') }}" class="sidebar-link {% if active_page == 'flashcards' %}active{% endif %}">
-                    <span class="nav-icon" aria-hidden="true">&#9635;</span><span>Flashcards</span>
-                </a>
 
                 <div class="sidebar-section-label">Results &amp; Progress</div>
                 <a href="{{ url_for('history') }}" class="sidebar-link {% if active_page == 'history' %}active{% endif %}">
@@ -79,7 +73,6 @@
                     <span class="tag {{ 'tag-blue' if live_ai_enabled else 'tag-amber' }}">
                         {{ 'Live AI Connected' if live_ai_enabled else 'Demo AI Mode' }}
                     </span>
-                    <a href="{{ url_for('topics') }}" class="btn btn-outline btn-sm">Practice Topics</a>
                     <a href="{{ url_for('generate') }}" class="btn btn-primary btn-sm topbar-create">+ Create quiz</a>
                 </div>
             </header>
